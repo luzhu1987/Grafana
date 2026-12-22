@@ -35,7 +35,7 @@ dashboard, run `terraform destroy`.
 The workflow in `.github/workflows/terraform.yml` runs formatting, initialization,
 and validation on pull requests targeting `main`. It does not expose the Grafana
 token to pull request jobs. On pushes to `main` (and manual runs on `main`), it
-also runs `terraform plan`.
+also runs `terraform plan`; pushes do not apply changes.
 
 The `plan` job uses the GitHub Environment named `Stage`. Configure these under
 **Settings > Environments > Stage**:
@@ -54,5 +54,8 @@ backend uses storage account `cairadsharedstorage`, container `grafana`, and
 blob key `grafana/terraform.tfstate`. Ensure the runner can reach both Azure
 Blob Storage and Grafana; use a self-hosted runner if either is private.
 
-The workflow intentionally does not run `terraform apply`; it only validates
-pull requests and creates a plan on `main`.
+To apply, push the workflow changes to `main`, then open **Actions > Terraform >
+Run workflow**, select `main`, and enable **Apply the generated Terraform plan**.
+The workflow applies the plan generated in that same run. If the option is not
+enabled, it only plans. An approval configured on the `Stage` environment happens
+before the job starts, not between its plan and apply steps.

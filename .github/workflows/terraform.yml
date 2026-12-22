@@ -8,6 +8,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the generated Terraform plan
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,7 +40,7 @@ jobs:
         run: terraform validate
 
   plan:
-    name: Plan on main
+    name: Plan and apply on main
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: validate
     environment: Stage
@@ -77,4 +82,11 @@ jobs:
         env:
           TF_VAR_grafana_url: ${{ vars.GRAFANA_URL }}
           TF_VAR_grafana_auth: ${{ secrets.GRAFANA_TOKEN }}
-        run: terraform plan -input=false -no-color
+        run: terraform plan -input=false -no-color -out=tfplan
+
+      - name: Apply Terraform plan
+        if: github.event_name == 'workflow_dispatch' && inputs.apply
+        env:
+          TF_VAR_grafana_url: ${{ vars.GRAFANA_URL }}
+          TF_VAR_grafana_auth: ${{ secrets.GRAFANA_TOKEN }}
+        run: terraform apply -input=false -no-color tfplan
