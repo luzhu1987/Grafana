@@ -7,6 +7,15 @@ terraform {
       version = "~> 3.0"
     }
   }
+
+  backend "azurerm" {
+    storage_account_name = "cairadsharedstorage"
+    container_name       = "grafana"
+    key                  = "grafana/terraform.tfstate"
+    use_azuread_auth     = true
+    use_cli              = false
+    use_oidc             = true
+  }
 }
 
 variable "grafana_url" {

@@ -12,13 +12,17 @@ a Grafana instance.
 
 ## Apply
 
-Set the Grafana URL and token as Terraform input variables. For PowerShell:
+For local runs, authenticate to Azure with an identity that can access the state
+container (`Storage Blob Data Contributor`), then set the Grafana URL and token.
+The CI workflow uses GitHub OIDC; for a local Azure CLI session, initialize the
+same backend with CLI authentication. For PowerShell:
 
 ```powershell
+az login
 $env:TF_VAR_grafana_url = "https://grafana.example.com"
 $env:TF_VAR_grafana_auth = "<service-account-token>"
 
-terraform init
+terraform init -backend-config="use_oidc=false" -backend-config="use_cli=true"
 terraform plan
 terraform apply
 ```
@@ -38,13 +42,17 @@ The `plan` job uses the GitHub Environment named `Stage`. Configure these under
 
 - Add the environment variable `GRAFANA_URL` with the Grafana base URL, including
   its scheme (for example, `https://grafana.example.com`).
+- Add the environment variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, and
+  `AZURE_SUBSCRIPTION_ID` using the Azure identity details.
 - Add the environment secret `GRAFANA_TOKEN` with a Grafana service account token.
 
 The workflow maps these values to the Terraform variables `grafana_url` and
-`grafana_auth`. If Grafana is only reachable on a private network, use a
-self-hosted runner that can access it.
+`grafana_auth`. It authenticates to Azure using GitHub OIDC; the federated
+credential must trust this repository's `Stage` Environment. The Azure identity
+needs the **Storage Blob Data Contributor** role on the state container. The
+backend uses storage account `cairadsharedstorage`, container `grafana`, and
+blob key `grafana/terraform.tfstate`. Ensure the runner can reach both Azure
+Blob Storage and Grafana; use a self-hosted runner if either is private.
 
-The workflow intentionally does not run `terraform apply`. No remote state
-backend is configured yet, so a GitHub-hosted runner cannot retain Terraform
-state between runs. Choose and configure a remote backend before enabling
-automated applies or relying on CI plans to track existing resources.
+The workflow intentionally does not run `terraform apply`; it only validates
+pull requests and creates a plan on `main`.

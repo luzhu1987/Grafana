@@ -40,6 +40,13 @@ jobs:
     needs: validate
     environment: Stage
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -53,12 +60,18 @@ jobs:
         env:
           GRAFANA_URL: ${{ vars.GRAFANA_URL }}
           GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
         run: |
-          test -n "$GRAFANA_URL" || { echo "::error::Set the GRAFANA_URL Actions variable."; exit 1; }
+          test -n "$GRAFANA_URL" || { echo "::error::Set the GRAFANA_URL variable in the Stage environment."; exit 1; }
           test -n "$GRAFANA_TOKEN" || { echo "::error::Set the GRAFANA_TOKEN secret in the Stage environment."; exit 1; }
+          test -n "$AZURE_CLIENT_ID" || { echo "::error::Set the AZURE_CLIENT_ID variable in the Stage environment."; exit 1; }
+          test -n "$AZURE_TENANT_ID" || { echo "::error::Set the AZURE_TENANT_ID variable in the Stage environment."; exit 1; }
+          test -n "$AZURE_SUBSCRIPTION_ID" || { echo "::error::Set the AZURE_SUBSCRIPTION_ID variable in the Stage environment."; exit 1; }
 
       - name: Initialize Terraform
-        run: terraform init -backend=false -input=false
+        run: terraform init -input=false
 
       - name: Create Terraform plan
         env:
