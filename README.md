@@ -33,10 +33,12 @@ and validation on pull requests targeting `main`. It does not expose the Grafana
 token to pull request jobs. On pushes to `main` (and manual runs on `main`), it
 also runs `terraform plan`.
 
-Configure these under **Settings > Secrets and variables > Actions**:
+The `plan` job uses the GitHub Environment named `Stage`. Configure these under
+**Settings > Environments > Stage**:
 
-- Add the repository variable `GRAFANA_URL` with the base URL of the Grafana instance.
-- Add the repository secret `GRAFANA_AUTH` with a Grafana service account token.
+- Add the environment variable `GRAFANA_URL` with the Grafana base URL, including
+  its scheme (for example, `https://grafana.example.com`).
+- Add the environment secret `GRAFANA_TOKEN` with a Grafana service account token.
 
 The workflow maps these values to the Terraform variables `grafana_url` and
 `grafana_auth`. If Grafana is only reachable on a private network, use a

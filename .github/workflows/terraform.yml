@@ -38,6 +38,7 @@ jobs:
     name: Plan on main
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: validate
+    environment: Stage
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -51,10 +52,10 @@ jobs:
       - name: Check Grafana credentials
         env:
           GRAFANA_URL: ${{ vars.GRAFANA_URL }}
-          GRAFANA_AUTH: ${{ secrets.GRAFANA_AUTH }}
+          GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
         run: |
           test -n "$GRAFANA_URL" || { echo "::error::Set the GRAFANA_URL Actions variable."; exit 1; }
-          test -n "$GRAFANA_AUTH" || { echo "::error::Set the GRAFANA_AUTH Actions secret."; exit 1; }
+          test -n "$GRAFANA_TOKEN" || { echo "::error::Set the GRAFANA_TOKEN secret in the Stage environment."; exit 1; }
 
       - name: Initialize Terraform
         run: terraform init -backend=false -input=false
@@ -62,5 +63,5 @@ jobs:
       - name: Create Terraform plan
         env:
           TF_VAR_grafana_url: ${{ vars.GRAFANA_URL }}
-          TF_VAR_grafana_auth: ${{ secrets.GRAFANA_AUTH }}
+          TF_VAR_grafana_auth: ${{ secrets.GRAFANA_TOKEN }}
         run: terraform plan -input=false -no-color
