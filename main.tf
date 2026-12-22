@@ -13,7 +13,6 @@ terraform {
     container_name       = "grafana"
     key                  = "grafana/terraform.tfstate"
     use_azuread_auth     = true
-    use_cli              = false
     use_oidc             = true
   }
 }

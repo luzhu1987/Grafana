@@ -22,7 +22,7 @@ az login
 $env:TF_VAR_grafana_url = "https://grafana.example.com"
 $env:TF_VAR_grafana_auth = "<service-account-token>"
 
-terraform init -backend-config="use_oidc=false" -backend-config="use_cli=true"
+terraform init -backend-config="use_oidc=false"
 terraform plan
 terraform apply
 ```
