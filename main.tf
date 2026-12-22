@@ -23,9 +23,29 @@ variable "grafana_url" {
 }
 
 variable "grafana_auth" {
-  description = "Grafana service account token with permission to manage dashboards."
+  description = "Grafana service account token with permission to manage dashboards and alerting."
   type        = string
   sensitive   = true
+}
+
+variable "grafana_slack_contact_point" {
+  description = "Name of an existing Grafana Slack contact point for heartbeat notifications."
+  type        = string
+
+  validation {
+    condition     = length(trimspace(var.grafana_slack_contact_point)) > 0
+    error_message = "The Slack contact point name must not be empty."
+  }
+}
+
+variable "grafana_default_contact_point" {
+  description = "Name of an existing Grafana contact point for other alerts."
+  type        = string
+
+  validation {
+    condition     = length(trimspace(var.grafana_default_contact_point)) > 0
+    error_message = "The default contact point name must not be empty."
+  }
 }
 
 provider "grafana" {
@@ -38,7 +58,9 @@ module "dashboards" {
 }
 
 module "alerts" {
-  source = "./alerts"
+  source                = "./alerts"
+  slack_contact_point   = var.grafana_slack_contact_point
+  default_contact_point = var.grafana_default_contact_point
 }
 
 moved {

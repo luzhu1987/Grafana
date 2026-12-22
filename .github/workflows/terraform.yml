@@ -65,12 +65,16 @@ jobs:
         env:
           GRAFANA_URL: ${{ vars.GRAFANA_URL }}
           GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
+          GRAFANA_SLACK_CONTACT_POINT: ${{ vars.GRAFANA_SLACK_CONTACT_POINT }}
+          GRAFANA_DEFAULT_CONTACT_POINT: ${{ vars.GRAFANA_DEFAULT_CONTACT_POINT }}
           AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
           AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
           AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
         run: |
           test -n "$GRAFANA_URL" || { echo "::error::Set the GRAFANA_URL variable in the Stage environment."; exit 1; }
           test -n "$GRAFANA_TOKEN" || { echo "::error::Set the GRAFANA_TOKEN secret in the Stage environment."; exit 1; }
+          test -n "$GRAFANA_SLACK_CONTACT_POINT" || { echo "::error::Set the GRAFANA_SLACK_CONTACT_POINT variable in the Stage environment."; exit 1; }
+          test -n "$GRAFANA_DEFAULT_CONTACT_POINT" || { echo "::error::Set the GRAFANA_DEFAULT_CONTACT_POINT variable in the Stage environment."; exit 1; }
           test -n "$AZURE_CLIENT_ID" || { echo "::error::Set the AZURE_CLIENT_ID variable in the Stage environment."; exit 1; }
           test -n "$AZURE_TENANT_ID" || { echo "::error::Set the AZURE_TENANT_ID variable in the Stage environment."; exit 1; }
           test -n "$AZURE_SUBSCRIPTION_ID" || { echo "::error::Set the AZURE_SUBSCRIPTION_ID variable in the Stage environment."; exit 1; }
@@ -82,6 +86,8 @@ jobs:
         env:
           TF_VAR_grafana_url: ${{ vars.GRAFANA_URL }}
           TF_VAR_grafana_auth: ${{ secrets.GRAFANA_TOKEN }}
+          TF_VAR_grafana_slack_contact_point: ${{ vars.GRAFANA_SLACK_CONTACT_POINT }}
+          TF_VAR_grafana_default_contact_point: ${{ vars.GRAFANA_DEFAULT_CONTACT_POINT }}
         run: terraform plan -input=false -no-color -out=tfplan
 
       - name: Apply Terraform plan
@@ -89,4 +95,6 @@ jobs:
         env:
           TF_VAR_grafana_url: ${{ vars.GRAFANA_URL }}
           TF_VAR_grafana_auth: ${{ secrets.GRAFANA_TOKEN }}
+          TF_VAR_grafana_slack_contact_point: ${{ vars.GRAFANA_SLACK_CONTACT_POINT }}
+          TF_VAR_grafana_default_contact_point: ${{ vars.GRAFANA_DEFAULT_CONTACT_POINT }}
         run: terraform apply -input=false -no-color tfplan
