@@ -72,3 +72,8 @@ output "dashboard_url" {
   description = "URL of the created Grafana dashboard."
   value       = module.dashboards.dashboard_url
 }
+
+output "linux_host_dashboard_url" {
+  description = "URL of the Linux host resources dashboard."
+  value       = module.dashboards.linux_host_dashboard_url
+}

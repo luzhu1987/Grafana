@@ -1,8 +1,8 @@
 # Hello World Grafana Dashboard
 
-This Terraform configuration creates a Grafana dashboard with one Markdown panel
-that displays **Hello World**, and a Slack heartbeat alert. It does not create a
-Grafana instance.
+This Terraform configuration creates a Hello World dashboard, a Linux host
+resources dashboard, and a Slack heartbeat alert. It does not create a Grafana
+instance.
 
 ## Requirements
 
@@ -11,6 +11,8 @@ Grafana instance.
 - A Grafana service account token with permission to manage dashboards, data
   sources, folders, and alerting provisioning resources
 - An existing Slack contact point and a default contact point in Grafana
+- A Prometheus data source scraping Linux hosts with node_exporter for the host
+  resources dashboard
 
 ## Project structure
 
@@ -22,6 +24,22 @@ Run Terraform from the project root, not from either subdirectory. Both modules
 share the root provider and state. The root configuration includes a `moved`
 block to migrate the existing Hello World dashboard's state address without
 recreating it; review the plan before applying.
+
+## Linux host resources dashboard
+
+Select a Prometheus data source, job, and host at the top of the **Linux Host
+Resources** dashboard. It shows CPU and memory utilization, disk read/write
+throughput and IOPS by device, and network receive/transmit throughput and
+bandwidth utilization by interface. The dashboard discovers jobs and hosts using
+`node_uname_info`; the host list requires this metric to be collected.
+
+Network utilization uses `node_network_speed_bytes` as the reported link speed.
+Interfaces with missing or zero speed, including some virtual interfaces, have
+no utilization data; throughput can still be displayed. The reported link speed
+may differ from a provider's or network path's bandwidth limit. Read and write
+disk series are shown per device; physical devices, partitions, and virtual
+devices can overlap and should not be added together without checking the
+storage topology.
 
 ## Heartbeat alert
 
@@ -65,7 +83,7 @@ terraform plan
 terraform apply
 ```
 
-Terraform prints the dashboard URL after the apply completes. To remove the
+Terraform prints both dashboard URLs after the apply completes. To remove the
 managed resources, run `terraform destroy`.
 
 ## GitHub Actions
