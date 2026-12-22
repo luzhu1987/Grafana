@@ -25,3 +25,24 @@ terraform apply
 
 Terraform prints the dashboard URL after the apply completes. To remove the
 dashboard, run `terraform destroy`.
+
+## GitHub Actions
+
+The workflow in `.github/workflows/terraform.yml` runs formatting, initialization,
+and validation on pull requests targeting `main`. It does not expose the Grafana
+token to pull request jobs. On pushes to `main` (and manual runs on `main`), it
+also runs `terraform plan`.
+
+Configure these under **Settings > Secrets and variables > Actions**:
+
+- Add the repository variable `GRAFANA_URL` with the base URL of the Grafana instance.
+- Add the repository secret `GRAFANA_AUTH` with a Grafana service account token.
+
+The workflow maps these values to the Terraform variables `grafana_url` and
+`grafana_auth`. If Grafana is only reachable on a private network, use a
+self-hosted runner that can access it.
+
+The workflow intentionally does not run `terraform apply`. No remote state
+backend is configured yet, so a GitHub-hosted runner cannot retain Terraform
+state between runs. Choose and configure a remote backend before enabling
+automated applies or relying on CI plans to track existing resources.
