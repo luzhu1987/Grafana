@@ -6,9 +6,20 @@ a Grafana instance.
 
 ## Requirements
 
-- Terraform 1.0 or later
+- Terraform 1.1 or later
 - A reachable Grafana instance
 - A Grafana service account token with permission to create and update dashboards
+
+## Project structure
+
+- `main.tf` configures the provider, remote state, and child modules.
+- Add dashboard resources to `.tf` files in `dashboards/`.
+- Add alerting resources to `.tf` files in `alerts/`. No alerts are configured yet.
+
+Run Terraform from the project root, not from either subdirectory. Both modules
+share the root provider and state. The root configuration includes a `moved`
+block to migrate the existing Hello World dashboard's state address without
+recreating it; review the plan before applying.
 
 ## Apply
 

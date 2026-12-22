@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.0"
+  required_version = ">= 1.1"
 
   required_providers {
     grafana = {
@@ -33,33 +33,20 @@ provider "grafana" {
   auth = var.grafana_auth
 }
 
-resource "grafana_dashboard" "hello_world" {
-  config_json = jsonencode({
-    uid           = "hello-world"
-    title         = "Hello World"
-    schemaVersion = 39
-    version       = 0
-    panels = [
-      {
-        id    = 1
-        title = "Hello World"
-        type  = "text"
-        gridPos = {
-          h = 8
-          w = 12
-          x = 0
-          y = 0
-        }
-        options = {
-          mode    = "markdown"
-          content = "# Hello World"
-        }
-      }
-    ]
-  })
+module "dashboards" {
+  source = "./dashboards"
+}
+
+module "alerts" {
+  source = "./alerts"
+}
+
+moved {
+  from = grafana_dashboard.hello_world
+  to   = module.dashboards.grafana_dashboard.hello_world
 }
 
 output "dashboard_url" {
   description = "URL of the created Grafana dashboard."
-  value       = grafana_dashboard.hello_world.url
+  value       = module.dashboards.dashboard_url
 }
